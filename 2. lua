@@ -1,0 +1,40 @@
+-- LocalScript в StarterPlayerScripts
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local touchStartPos = nil
+local touchConnection = nil
+local moveConnection = nil
+local FLING_POWER = 5000
+
+local function onTouchBegan(input, gameProcessed)
+	if gameProcessed then return end
+	touchStartPos = input.Position
+end
+
+local function onTouchMoved(input, gameProcessed)
+	if gameProcessed or not touchStartPos then return end
+	-- Здесь можно добавить логику свайпа
+end
+
+local function onTouchEnded(input, gameProcessed)
+	if gameProcessed or not touchStartPos then return end
+	local delta = input.Position - touchStartPos
+	
+	if delta.Magnitude > 50 then -- порог свайпа
+		local direction = Vector3.new(delta.X, 0, delta.Y).Unit
+		local flingVector = direction * FLING_POWER + Vector3.new(0, FLING_POWER * 0.3, 0)
+		humanoidRootPart.AssemblyLinearVelocity = flingVector
+	end
+	
+	touchStartPos = nil
+end
+
+UserInputService.TouchStarted:Connect(onTouchBegan)
+UserInputService.TouchMoved:Connect(onTouchMoved)
+UserInputService.TouchEnded:Connect(onTouchEnded)
